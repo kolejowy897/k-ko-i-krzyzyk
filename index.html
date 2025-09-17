@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Borcix NML Game — demo</title>
+<meta name="description" content="Wyszukaj 'borcix nml game' — pokazuje link do gry i dwie wersje: PC i telefon. Wbudowane kółko-krzyżyk z AI." />
+<style>
+  :root{
+    --bg1:linear-gradient(135deg,#0f172a 0%,#0b3d91 100%);
+    --card: rgba(255,255,255,0.06);
+    --glass: rgba(255,255,255,0.06);
+    --accent:#7dd3fc;
+    --accent2:#60a5fa;
+    --muted:rgba(255,255,255,0.8);
+    --white: #ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;color:var(--white);background:var(--bg1);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1100px;margin:28px auto;padding:20px}
+  header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{
+    width:56px;height:56px;border-radius:12px;
+    background:linear-gradient(135deg,#06b6d4,#3b82f6);
+    display:flex;align-items:center;justify-content:center;font-weight:800;color:#04263a;font-size:20px;box-shadow:0 6px 22px rgba(2,6,23,.6)
+  }
+  h1{font-size:20px;margin:0}
+  .subtitle{font-size:13px;color:rgba(255,255,255,0.78)}
+  /* search */
+  .searchCard{background:var(--card);padding:16px;border-radius:12px;backdrop-filter:blur(6px);box-shadow:0 10px 30px rgba(2,6,23,.5);display:flex;gap:12px;align-items:center}
+  .searchBox{flex:1;display:flex;gap:8px;align-items:center}
+  input.search{flex:1;padding:12px;border-radius:10px;border:0;outline:none;background:rgba(255,255,255,0.03);color:var(--white);font-size:15px}
+  button.searchBtn{padding:10px 14px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#04263a;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(60,120,180,.18)}
+  .hint{font-size:13px;color:rgba(255,255,255,0.7);margin-top:8px}
+  /* result area */
+  .result{margin-top:18px;display:grid;grid-template-columns:1fr 360px;gap:16px}
+  @media(max-width:960px){.result{grid-template-columns:1fr;}}
+  .leftCard,.rightCard{background:var(--glass);padding:14px;border-radius:12px}
+  .leftCard{min-height:320px;display:flex;flex-direction:column;gap:12px}
+  .gameWindow{background:#fff;border-radius:10px;overflow:hidden;flex:1;display:flex;align-items:center;justify-content:center;color:#111}
+  .linkRow{display:flex;gap:8px;align-items:center}
+  .linkRow a{color:var(--accent);text-decoration:none;font-weight:700}
+  .copyBtn{padding:8px 10px;border-radius:8px;border:0;background:rgba(255,255,255,0.06);color:var(--white);cursor:pointer}
+  .mobileNote{font-size:13px;color:rgba(255,255,255,0.78)}
+  /* tic tac toe area */
+  .ttt{
+    display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:6px;
+  }
+  .board{display:grid;grid-template-columns:repeat(3,90px);grid-template-rows:repeat(3,90px);gap:8px}
+  @media(max-width:520px){.board{grid-template-columns:repeat(3,66px);grid-template-rows:repeat(3,66px)}}
+  .cell{width:90px;height:90px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));display:flex;align-items:center;justify-content:center;font-size:40px;cursor:pointer;user-select:none;box-shadow:inset 0 -6px 18px rgba(0,0,0,0.2)}
+  .controls{display:flex;gap:8px;margin-top:8px}
+  .btn{padding:8px 12px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#04263a;font-weight:700;cursor:pointer}
+  .ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--white)}
+  .status{font-size:14px;color:var(--muted)}
+  /* right column */
+  .rightCard{position:relative;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+  .panelTitle{font-weight:700}
+  .simWindow{height:220px;border-radius:10px;background:linear-gradient(180deg,#ffffff, #f3f7ff);display:flex;align-items:center;justify-content:center;color:#133344}
+  footer{margin-top:18px;color:rgba(255,255,255,0.6);font-size:13px;text-align:center}
+  /* subtle appear */
+  .reveal{opacity:0;transform:translateY(8px);transition:all .45s ease}
+  .reveal.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">B</div>
+        <div>
+          <h1>Borcix NML Game — demo</h1>
+          <div class="subtitle">Wpisz "borcix nml game" — zobacz link i dwie wersje: PC / Telefon</div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="subtitle">Gotowy prototyp • Offline HTML</div>
+      </div>
+    </header>
+
+    <div class="searchCard">
+      <div style="flex:1">
+        <div class="searchBox">
+          <input id="query" class="search" placeholder='Wpisz "borcix nml game" i naciśnij Enter' />
+          <button id="go" class="searchBtn">Szukaj</button>
+        </div>
+        <div class="hint">Przykład: <em>borcix nml game</em> — wpisz dokładnie frazę, zobacz demo.</div>
+      </div>
+    </div>
+
+    <div id="resultWrap" class="result" style="margin-top:18px;display:none">
+      <div class="leftCard reveal" id="leftCard">
+        <div class="linkRow">
+          <div style="flex:1">
+            <div style="font-size:16px;font-weight:700">Wynik wyszukiwania</div>
+            <div class="mobileNote">Znaleziono: <a id="gameLink" href="#" target="_blank">Borcix — NML Game (Kliknij aby otworzyć)</a></div>
+          </div>
+          <div>
+            <button class="copyBtn" id="copyLink">Kopiuj link</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:12px;flex-direction:column">
+          <div style="font-weight:700">Gra na PC (okno demo)</div>
+          <div class="gameWindow" id="pcWindow">
+            <!-- tutaj możemy ładować iframe albo screenshot / placeholder -->
+            <div style="text-align:center;padding:20px">
+              <div style="font-weight:800;color:#0b3d91">PC demo</div>
+              <div style="font-size:13px;color:#334" id="pcNote">(tutaj można podpiąć rzeczywiste EXE/Launcher albo link do pobrania)</div>
+            </div>
+          </div>
+
+          <div style="font-weight:700;margin-top:8px">Gra na telefon (wersja prostsza)</div>
+          <div class="gameWindow" id="mobileWindow" style="height:160px;">
+            <div style="text-align:center;padding:10px;color:#133344">
+              <div style="font-weight:800">Mobile demo</div>
+              <div style="font-size:13px;color:#345">(wersja uproszczona / link do APK lub web)</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="rightCard reveal" id="rightCard">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="panelTitle">Kółko-Krzyżyk — gra z AI</div>
+            <div class="status" id="status">Zagraj z AI — Ty: X</div>
+          </div>
+          <div>
+            <button class="btn ghost" id="swapBtn">Zmień stronę</button>
+          </div>
+        </div>
+
+        <div class="ttt" style="align-items:center">
+          <div id="board" class="board" role="grid" aria-label="Plansza kółko krzyżyk">
+            <!-- 9 komórek -->
+            <div class="cell" data-i="0"></div>
+            <div class="cell" data-i="1"></div>
+            <div class="cell" data-i="2"></div>
+            <div class="cell" data-i="3"></div>
+            <div class="cell" data-i="4"></div>
+            <div class="cell" data-i="5"></div>
+            <div class="cell" data-i="6"></div>
+            <div class="cell" data-i="7"></div>
+            <div class="cell" data-i="8"></div>
+          </div>
+
+          <div class="controls">
+            <button class="btn" id="newGame">Nowa gra</button>
+            <button class="btn ghost" id="toggleAI">AI: Perfekcyjne</button>
+            <button class="btn ghost" id="switchMark">Ty: X</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <footer>
+      <div>Demo stworzone lokalnie — zapisz plik i testuj. Jeśli chcesz, mogę dodać właściwe linki/pobieranie.</div>
+    </footer>
+  </div>
+
+<script>
+/* ---------- SEARCH behavior ---------- */
+const goBtn = document.getElementById('go');
+const queryInput = document.getElementById('query');
+const resultWrap = document.getElementById('resultWrap');
+const leftCard = document.getElementById('leftCard');
+const rightCard = document.getElementById('rightCard');
+const gameLink = document.getElementById('gameLink');
+const copyLink = document.getElementById('copyLink');
+const pcNote = document.getElementById('pcNote');
+const pcWindow = document.getElementById('pcWindow');
+const mobileWindow = document.getElementById('mobileWindow');
+
+const TARGET_PHRASE = 'borcix nml game'; // fraza, której szukamy (małe litery)
+
+function showResultFor(query){
+  // prosty exact-match (case insensitive, trim)
+  const q = (query||'').toLowerCase().trim();
+  if(q === TARGET_PHRASE){
+    // pokaż wynik
+    resultWrap.style.display = 'grid';
+    // animacja reveal
+    setTimeout(()=>{ leftCard.classList.add('show'); rightCard.classList.add('show'); },40);
+
+    // podstawowe dane — wstaw swój rzeczywisty link tutaj:
+    const demoLink = 'https://example.com/borcix-nml-game'; // <- podmień na swój właściwy link
+    gameLink.href = demoLink;
+    gameLink.textContent = 'Borcix — NML Game (Otwórz stronę gry)';
+    copyLink.onclick = ()=> {
+      navigator.clipboard?.writeText(demoLink).then(()=> alert('Skopiowano link: ' + demoLink)).catch(()=> alert('Skopiuj ręcznie: ' + demoLink));
+    };
+
+    // opcjonalne: w PC oknie pokaż instrukcję / screenshot
+    pcWindow.innerHTML = `<div style="text-align:center;padding:12px"><img src="data:image/svg+xml;utf8,
+      <svg xmlns='http://www.w3.org/2000/svg' width='360' height='180'><rect rx='8' width='360' height='180' fill='%23ffffff'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-size='18' fill='%230b3d91'>PC demo placeholder</text></svg>" alt="pc" style="max-width:100%;height:auto;border-radius:8px" /></div>`;
+    mobileWindow.innerHTML = `<div style="text-align:center;padding:6px"><img src="data:image/svg+xml;utf8,
+      <svg xmlns='http://www.w3.org/2000/svg' width='200' height='120'><rect rx='10' width='200' height='120' fill='%23ffffff'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-size='12' fill='%23133344'>Mobile demo</text></svg>" alt="mobile" style="max-width:100%;height:auto;border-radius:8px" /></div>`;
+    pcNote.textContent = '(Kliknij "Otwórz" aby przejść do strony pobierania lub startu gry.)';
+  } else {
+    // brak wyniku — ukryj
+    leftCard.classList.remove('show');
+    rightCard.classList.remove('show');
+    resultWrap.style.display = 'none';
+  }
+}
+
+goBtn.addEventListener('click', ()=> showResultFor(queryInput.value));
+queryInput.addEventListener('keydown', e=>{ if(e.key === 'Enter') showResultFor(queryInput.value) });
+
+/* ---------- Tic-Tac-Toe (minimax AI) ---------- */
+const boardEl = document.getElementById('board');
+const cells = Array.from(document.querySelectorAll('.cell'));
+const newGameBtn = document.getElementById('newGame');
+const toggleAI = document.getElementById('toggleAI');
+const switchMark = document.getElementById('switchMark');
+const statusEl = document.getElementById('status');
+
+let board = Array(9).fill(null); // null, 'X', 'O'
+let human = 'X';
+let ai = 'O';
+let aiOn = true;
+let gameOver = false;
+
+function winner(b){
+  const wins = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+  for(const w of wins){
+    const [a,b1,c] = w;
+    if(board[a] && board[a] === board[b1] && board[a] === board[c]) return board[a];
+  }
+  if(board.every(v=>v!==null)) return 'draw';
+  return null;
+}
+
+function render(){
+  cells.forEach((cell,i)=>{
+    cell.textContent = board[i] || '';
+    cell.style.opacity = board[i] ? 0.95 : 0.9;
+  });
+  const w = winner();
+  if(w === human) statusEl.textContent = 'Wygrałeś ✅';
+  else if(w === ai) statusEl.textContent = 'AI wygrała 💻';
+  else if(w === 'draw') statusEl.textContent = 'Remis 🤝';
+  else statusEl.textContent = `Twoja kolej — ${human}`;
+}
+
+function humanMove(i){
+  if(gameOver || board[i] !== null) return;
+  board[i] = human;
+  afterMove();
+}
+
+function afterMove(){
+  const w = winner();
+  if(w){
+    gameOver = true;
+    render();
+    return;
+  }
+  if(aiOn){
+    // AI move with small delay
+    setTimeout(()=> {
+      const m = bestMove(board, ai);
+      if(m!==null){
+        board[m] = ai;
+      }
+      const w2 = winner();
+      if(w2) gameOver = true;
+      render();
+    }, 220);
+  } else {
+    render();
+  }
+}
+
+/* Minimax: return index of best move for player (aiChar) */
+function bestMove(bd, aiChar){
+  // if first move and center free, take center
+  if(bd.filter(x=>x!==null).length === 0) return 4;
+  // generate best using minimax
+  const avail = bd.map((v,i)=> v===null ? i : null).filter(v=>v!==null);
+  let bestScore = -Infinity;
+  let move = null;
+  for(const idx of avail){
+    const copy = bd.slice(); copy[idx] = aiChar;
+    const score = minimax(copy, 0, false, aiChar);
+    if(score > bestScore){ bestScore = score; move = idx; }
+  }
+  return move;
+}
+
+function minimax(bd, depth, isMaximizing, aiChar){
+  const other = aiChar === 'X' ? 'O' : 'X';
+  const w = winnerBoard(bd);
+  if(w === aiChar) return 10 - depth;
+  if(w === other) return depth - 10;
+  if(w === 'draw') return 0;
+
+  const avail = bd.map((v,i)=> v===null ? i : null).filter(v=>v!==null);
+  if(isMaximizing){
+    let maxEval = -Infinity;
+    for(const idx of avail){
+      const cp = bd.slice(); cp[idx] = aiChar;
+      const ev = minimax(cp, depth+1, false, aiChar);
+      maxEval = Math.max(maxEval, ev);
+    }
+    return maxEval;
+  } else {
+    let minEval = Infinity;
+    for(const idx of avail){
+      const cp = bd.slice(); cp[idx] = other;
+      const ev = minimax(cp, depth+1, true, aiChar);
+      minEval = Math.min(minEval, ev);
+    }
+    return minEval;
+  }
+}
+
+// winner function that takes board param
+function winnerBoard(bd){
+  const wins = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+  for(const w of wins){
+    const [a,b,c] = w;
+    if(bd[a] && bd[a] === bd[b] && bd[a] === bd[c]) return bd[a];
+  }
+  if(bd.every(v=>v!==null)) return 'draw';
+  return null;
+}
+
+cells.forEach(cell=>{
+  cell.addEventListener('click', ()=> {
+    if(gameOver) return;
+    const i = Number(cell.dataset.i);
+    if(board[i]===null){
+      humanMove(i);
+    }
+  });
+});
+
+newGameBtn.addEventListener('click', ()=>{
+  board = Array(9).fill(null);
+  gameOver = false;
+  render();
+  // if AI starts and human is O, AI moves
+  if(aiOn && human === 'O'){
+    const m = bestMove(board, ai);
+    if(m!==null) board[m]=ai;
+    render();
+  }
+});
+
+toggleAI.addEventListener('click', ()=>{
+  aiOn = !aiOn;
+  toggleAI.textContent = aiOn ? 'AI: Perfekcyjne' : 'AI: Wyłączona';
+  toggleAI.classList.toggle('ghost', !aiOn);
+});
+
+switchMark.addEventListener('click', ()=>{
+  // swap human/ai marks
+  if(human === 'X'){ human='O'; ai='X'; switchMark.textContent = 'Ty: O'; }
+  else { human='X'; ai='O'; switchMark.textContent = 'Ty: X'; }
+  // new game
+  newGameBtn.click();
+});
+
+render(); // initial
+
+/* small helper: winner() with no args reads global board, used in render. */
+function winner(){ return winnerBoard(board); }
+
+/* swap page button: toggles showing PC/mobile windows bigger etc (just fun) */
+const swapBtn = document.getElementById('swapBtn');
+swapBtn.addEventListener('click', ()=>{
+  // quick animation: swap innerHTML
+  const tmp = pcWindow.innerHTML;
+  pcWindow.innerHTML = mobileWindow.innerHTML;
+  mobileWindow.innerHTML = tmp;
+});
+
+/* on load, optionally autofill search to demo */
+window.addEventListener('load', ()=>{
+  // small easter egg: if user arrived with query param ?q=borcix
+  const params = new URLSearchParams(location.search);
+  if(params.get('q') && params.get('q').toLowerCase().includes('borcix')) {
+    queryInput.value = 'borcix nml game';
+    showResultFor(queryInput.value);
+  }
+});
+</script>
+</body>
+</html>
